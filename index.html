@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBER ARENA — Компьютерный клуб</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Tektur:wght@700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0B0914; --pink: #FF007F; --cyan: #00F0FF; --white: #fff;
+      --text: #A0A0AB; --glass: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif; color: var(--text); line-height: 1.6; overflow-x: hidden; min-height: 100vh;
+      background-color: #0B0914;
+      background-image: linear-gradient(rgba(11,9,20,0.88), rgba(11,9,20,0.94)), url('https://images.unsplash.com/photo-1618331835717-801e976710b2?w=1600&q=80');
+      background-attachment: fixed; background-size: cover; background-position: center;
+    }
+    #preloader { position: fixed; inset: 0; z-index: 10000; background: #0B0914; display: flex; align-items: center; justify-content: center; transition: opacity .6s, visibility .6s; }
+    #preloader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .preloader-text { font-family: 'JetBrains Mono', monospace; font-size: .95rem; color: var(--cyan); letter-spacing: 1px; }
+    .ticker { background: rgba(11,9,20,.95); border-bottom: 1px solid rgba(255,0,127,.25); height: 30px; overflow: hidden; position: relative; z-index: 1001; }
+    .ticker-track { display: flex; width: max-content; animation: marquee 32s linear infinite; white-space: nowrap; }
+    .ticker-track span { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--cyan); letter-spacing: .5px; padding: 0 2.5rem; line-height: 30px; }
+    @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    #custom-cursor { display: none; }
+    @media (min-width: 1024px) {
+      body, a, button, input, select, textarea, .btn, .amount-btn, .filter-btn, .zone-tab, .switch-btn, .burger { cursor: none !important; }
+      #custom-cursor { display: block; position: fixed; top: 0; left: 0; width: 14px; height: 14px; border: 1.5px solid var(--pink); border-radius: 50%; background: transparent; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .08s, width .15s, height .15s; }
+      #custom-cursor.hover { width: 24px; height: 24px; }
+    }
+    .orb { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; opacity: .28; }
+    .orb-1 { width: 380px; height: 380px; background: var(--pink); top: -80px; left: -100px; }
+    .orb-2 { width: 300px; height: 300px; background: var(--cyan); bottom: 15%; right: -60px; }
+    .container { width: min(1140px, 92%); margin: 0 auto; position: relative; z-index: 1; }
+    h1,h2,h3 { font-family: 'Tektur', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--white); }
+    header { position: sticky; top: 0; z-index: 1000; background: rgba(11,9,20,.75); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: .9rem 0; }
+    .logo { font-family: 'Tektur', sans-serif; font-weight: 900; font-size: 1.25rem; color: var(--white); text-decoration: none; letter-spacing: 1px; text-transform: uppercase; }
+    .logo span { color: var(--pink); }
+    nav ul { display: flex; gap: 1.5rem; list-style: none; }
+    nav a { color: var(--text); text-decoration: none; font-size: .88rem; transition: color .2s; }
+    nav a:hover { color: var(--cyan); }
+    .header-actions { display: flex; align-items: center; gap: .7rem; }
+    .sound-toggle { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--glass); color: var(--cyan); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .sound-toggle.muted { color: var(--text); opacity: .55; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .65rem 1.25rem; border: none; border-radius: 8px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: .9rem; cursor: pointer; transition: .25s; text-decoration: none; }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-pink:hover { background: #e6006f; }
+    .btn-outline { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); }
+    .btn-outline:hover { background: rgba(0,240,255,.08); }
+    .burger { display: none; width: 28px; height: 20px; background: none; border: none; cursor: pointer; padding: 0; position: relative; z-index: 1100; }
+    .burger span { display: block; position: absolute; left: 0; width: 100%; height: 2px; background: #fff; border-radius: 1px; transition: .3s; }
+    .burger span:nth-child(1){top:0} .burger span:nth-child(2){top:9px;width:80%} .burger span:nth-child(3){top:18px}
+    .burger.active span:nth-child(1){top:9px;transform:rotate(45deg)}
+    .burger.active span:nth-child(2){opacity:0}
+    .burger.active span:nth-child(3){top:9px;transform:rotate(-45deg)}
+    .mobile-menu { position: fixed; inset: 0; z-index: 1050; background: #0B0914; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: .3s; overflow-y: auto; }
+    .mobile-menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
+    .mobile-menu-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.4rem; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .mobile-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+    .mobile-nav a { display: block; padding: 1.1rem 1.4rem; font-family: 'Tektur', sans-serif; font-weight: 800; font-size: clamp(1.4rem,6vw,1.9rem); color: #fff; text-decoration: none; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .mobile-menu-footer { padding: 1.4rem 1.4rem 2rem; }
+    .mobile-menu-footer .btn { width: 100%; padding: 1rem; font-family: 'Tektur', sans-serif; font-weight: 800; text-transform: uppercase; }
+    .mobile-address { margin-top: .9rem; text-align: center; font-size: .75rem; color: rgba(160,160,171,.5); }
+    .hero { min-height: 85vh; display: flex; align-items: center; padding: 4.5rem 0 5rem; }
+    .hero-content { max-width: 640px; }
+    .hero h1 { font-size: clamp(2.6rem,6.5vw,4.4rem); font-weight: 900; line-height: 1.05; margin-bottom: 1rem; }
+    .hero p { font-size: 1.05rem; margin-bottom: 1.6rem; max-width: 460px; }
+    .hero-btns { display: flex; gap: .8rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .zone-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .8rem; }
+    .zone-tab { padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: rgba(0,0,0,.35); color: var(--text); font-family: 'Tektur', sans-serif; font-weight: 700; font-size: .78rem; text-transform: uppercase; cursor: pointer; transition: .2s; }
+    .zone-tab:hover, .zone-tab.active { border-color: var(--pink); color: #fff; background: rgba(255,0,127,.12); }
+    .zone-info { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid rgba(255,0,127,.25); border-radius: 10px; padding: .85rem 1.1rem; }
+    .zone-info span { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: var(--cyan); }
+    .pc-status-section { padding: 3rem 0 1.5rem; }
+    .pc-status-box { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 12px; padding: 1.6rem; }
+    .pc-status-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .7rem; margin-bottom: 1.2rem; }
+    .pc-status-header h2 { font-size: clamp(1.2rem,2.4vw,1.5rem); margin: 0; }
+    .pc-legend { display: flex; gap: 1rem; font-size: .75rem; }
+    .pc-legend span { display: flex; align-items: center; gap: .35rem; }
+    .pc-legend .dot { width: 9px; height: 9px; border-radius: 2px; }
+    .pc-legend .dot.free { background: #00e676; }
+    .pc-legend .dot.busy { background: #ff1744; }
+    .pc-grid { display: grid; grid-template-columns: repeat(10,1fr); gap: .5rem; }
+    .pc-slot { aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: .68rem; font-weight: 700; color: rgba(255,255,255,.85); position: relative; transition: .15s; }
+    .pc-slot.free { background: rgba(0,230,118,.12); border: 1px solid rgba(0,230,118,.4); }
+    .pc-slot.busy { background: rgba(255,23,68,.12); border: 1px solid rgba(255,23,68,.4); }
+    .pc-slot:hover { transform: scale(1.06); z-index: 2; }
+    .pc-slot .tooltip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: rgba(11,9,20,.95); border: 1px solid var(--border); border-radius: 6px; padding: .35rem .6rem; font-size: .65rem; color: #fff; white-space: nowrap; opacity: 0; pointer-events: none; transition: .15s; z-index: 10; }
+    .pc-slot:hover .tooltip { opacity: 1; }
+    .about-section { padding: 4rem 0 2rem; }
+    .about-text { max-width: 640px; margin: 0 auto 2.2rem; text-align: center; }
+    .about-title { font-size: clamp(1.9rem,4.5vw,2.8rem); line-height: 1.2; margin-bottom: 1rem; }
+    .about-sub { font-size: 1rem; max-width: 520px; margin: 0 auto; }
+    .about-photo { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); margin-bottom: 1.5rem; }
+    .about-photo img { width: 100%; height: clamp(200px,40vw,380px); object-fit: cover; display: block; }
+    .about-photo-bar { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: .75rem 1.1rem; background: rgba(11,9,20,.8); font-size: .75rem; color: #fff; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+    .stat-card { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 10px; padding: 1.3rem 1rem; text-align: center; }
+    .stat-number { font-family: 'Tektur', sans-serif; font-weight: 900; font-size: clamp(1.6rem,3vw,2.1rem); color: #fff; margin-bottom: .25rem; }
+    .stat-label { font-family: 'Tektur', sans-serif; font-weight: 700; font-size: .9rem; color: #fff; text-transform: uppercase; margin-bottom: .3rem; }
+    .stat-desc { font-size: .8rem; }
+    section { padding: 4.5rem 0; position: relative; z-index: 1; }
+    .section-title { text-align: center; font-size: clamp(1.55rem,3.2vw,2.1rem); margin-bottom: .4rem; }
+    .section-sub { text-align: center; margin-bottom: 2.2rem; font-size: .95rem; }
+    .tariff-switch { display: flex; justify-content: center; margin-bottom: 2rem; }
+    .switch-wrap { display: inline-flex; background: var(--glass); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+    .switch-btn { padding: .55rem 1.4rem; border: none; border-radius: 8px; background: transparent; color: var(--text); font-family: 'Tektur', sans-serif; font-weight: 700; font-size: .82rem; text-transform: uppercase; cursor: pointer; transition: .25s; }
+    .switch-btn.active { background: var(--pink); color: #fff; }
+    .tariff-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.2rem; }
+    .tariff-card { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; position: relative; transition: .25s; }
+    .tariff-card:hover { transform: translateY(-3px); }
+    .tariff-card.vip { border-color: rgba(255,0,127,.4); }
+    .tariff-card.vip::before { content: 'VIP'; position: absolute; top: -8px; right: 14px; background: var(--pink); color: #fff; font-family: 'Tektur', sans-serif; font-size: .6rem; font-weight: 800; padding: .15rem .55rem; border-radius: 5px; }
+    .tariff-name { font-family: 'Tektur', sans-serif; font-weight: 800; font-size: 1.2rem; text-transform: uppercase; color: #fff; margin-bottom: .9rem; }
+    .spec-list, .price-list { list-style: none; margin-bottom: 1.1rem; font-size: .85rem; }
+    .spec-list li, .price-list li { display: flex; justify-content: space-between; align-items: center; padding: .35rem 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+    .spec-list li span:last-child { color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: .78rem; }
+    .price { font-family: 'Tektur', sans-serif; font-weight: 800; font-size: 1rem; color: var(--cyan); }
+    .night-price { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; justify-content: flex-end; }
+    .old-price { font-size: .8rem; color: rgba(160,160,171,.5); text-decoration: line-through; }
+    .new-price { font-family: 'Tektur', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--cyan); }
+    .discount-badge { background: var(--pink); color: #fff; font-size: .62rem; font-weight: 700; padding: .15rem .4rem; border-radius: 5px; }
+    .tariff-card .btn { width: 100%; }
+    .vip-banner { margin-top: 2rem; background: rgba(255,0,127,.05); border: 1px solid rgba(255,0,127,.22); border-radius: 12px; padding: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+    .vip-banner h2 { font-size: clamp(1.2rem,2.3vw,1.55rem); margin-bottom: .4rem; }
+    .gift-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2rem; align-items: center; }
+    .gift-card-3d { perspective: 1000px; }
+    .gift-card { background: linear-gradient(145deg, rgba(40,12,50,.8), rgba(11,9,20,.9)); border: 1.5px solid rgba(0,240,255,.35); border-radius: 14px; padding: 1.6rem 1.4rem; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,0,.2,1), box-shadow .35s; }
+    .gift-card.spinning { transform: rotateY(360deg); }
+    .gift-card.glow-cyan { box-shadow: 0 0 22px rgba(0,240,255,.28); }
+    .gift-card.glow-purple { box-shadow: 0 0 22px rgba(138,43,226,.32); }
+    .gift-card.glow-pink { box-shadow: 0 0 26px rgba(255,0,127,.38); }
+    .gift-card-3d:hover .gift-card:not(.spinning) { transform: rotateY(-6deg) rotateX(3deg); }
+    .gift-card-top { display: flex; justify-content: space-between; }
+    .gift-card-logo { font-family: 'Tektur', sans-serif; font-weight: 900; font-size: 1rem; color: #fff; letter-spacing: 1px; text-transform: uppercase; }
+    .gift-card-logo span { color: var(--pink); }
+    .gift-card-chip { width: 40px; height: 30px; background: linear-gradient(135deg,#c9a227,#e8d48b); border-radius: 5px; display: flex; align-items: center; justify-content: center; color: rgba(0,0,0,.45); }
+    .gift-card-label { font-size: .68rem; color: rgba(255,255,255,.4); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1rem; }
+    .gift-card-amount { font-family: 'Tektur', sans-serif; font-weight: 900; font-size: clamp(2rem,3.5vw,2.5rem); color: #fff; }
+    .gift-card-type { font-size: .7rem; color: var(--cyan); }
+    .amount-btns { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.1rem; }
+    .amount-btn { padding: .5rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--glass); color: var(--text); font-family: 'Tektur', sans-serif; font-weight: 700; font-size: .82rem; cursor: pointer; transition: .2s; }
+    .amount-btn:hover, .amount-btn.active { background: rgba(255,0,127,.12); border-color: var(--pink); color: #fff; }
+    .gift-fields .form-group { margin-bottom: .75rem; }
+    .gift-fields label { display: block; font-size: .72rem; color: var(--cyan); margin-bottom: .25rem; }
+    .gift-fields input, .gift-fields textarea { width: 100%; padding: .6rem .9rem; background: rgba(0,0,0,.3); border: 1px solid var(--border); border-radius: 8px; color: #fff; font-size: .9rem; font-family: 'Inter', sans-serif; outline: none; }
+    .gift-fields input:focus, .gift-fields textarea:focus { border-color: var(--cyan); }
+    .gift-promo { font-size: .82rem; color: var(--cyan); margin: .8rem 0 1rem; }
+    .gift-form-side .btn { width: 100%; }
+    .bar-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .bar-card { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 1rem; text-align: center; transition: .25s; }
+    .bar-card:hover { transform: translateY(-3px); }
+    .bar-icon { width: 50px; height: 50px; margin: 0 auto .9rem; display: flex; align-items: center; justify-content: center; background: rgba(255,0,127,.1); border-radius: 10px; font-size: 1.35rem; color: var(--pink); }
+    .bar-name { font-family: 'Tektur', sans-serif; font-weight: 700; font-size: .95rem; color: #fff; text-transform: uppercase; margin-bottom: .3rem; }
+    .bar-price { font-family: 'Tektur', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--cyan); }
+    .bar-age { font-size: .62rem; color: var(--pink); margin-top: .35rem; }
+    .bar-note { text-align: center; font-size: .85rem; }
+    .loyalty-card { max-width: 600px; margin: 0 auto; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 2.2rem; }
+    .loyalty-amount { text-align: center; margin-bottom: 1.2rem; }
+    .loyalty-amount .sum { font-family: 'Tektur', sans-serif; font-weight: 900; font-size: 2.7rem; color: #fff; }
+    .loyalty-amount .label-text { font-size: .8rem; margin-top: .2rem; }
+    .range-wrap { margin-bottom: 1.6rem; }
+    .range-track { position: relative; height: 28px; display: flex; align-items: center; }
+    .range-ticks { position: absolute; left: 0; right: 0; top: 50%; height: 0; pointer-events: none; z-index: 1; }
+    .range-ticks span {
+      position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px;
+      background: #00F0FF; border-radius: 1px; transform: translateY(-50%);
+      box-shadow: 0 0 6px rgba(0,240,255,.55);
+    }
+    .range-wrap input[type=range] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 3px;
+      background: linear-gradient(90deg,#FF007F,#00F0FF); outline: none; position: relative; z-index: 2; margin: 0;
+    }
+    .range-wrap input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; border: 3px solid #FF007F; cursor: pointer; box-shadow: 0 0 8px rgba(255,0,127,.45);
+    }
+    .range-wrap input[type=range]::-moz-range-thumb {
+      width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #FF007F; cursor: pointer;
+    }
+    .range-labels {
+      position: relative; height: 1.15rem; margin-top: .5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: .6rem; color: rgba(160,160,171,.65);
+    }
+    .range-labels span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+    .level-info { border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; text-align: center; transition: background .4s, border-color .4s; }
+    .level-info.lvl-0 { background: linear-gradient(135deg,#11111a,#0B0914); }
+    .level-info.lvl-1 { background: linear-gradient(135deg,#0a1c1c,#0B0914); border-color: rgba(0,200,180,.2); }
+    .level-info.lvl-2 { background: linear-gradient(135deg,#0d152b,#0B0914); border-color: rgba(60,120,255,.25); }
+    .level-info.lvl-3 { background: linear-gradient(135deg,#1a0b2e,#0B0914); border-color: rgba(140,60,255,.3); }
+    .level-info.lvl-4 { background: linear-gradient(135deg,#2a0a2e,#0B0914); border-color: rgba(255,0,127,.35); }
+    .level-name { font-family: 'Tektur', sans-serif; font-weight: 800; font-size: 1.15rem; text-transform: uppercase; color: #fff; margin-bottom: .3rem; }
+    .level-discount { color: var(--pink); font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+    .level-next { font-size: .8rem; color: var(--cyan); margin-top: .5rem; }
+    .search-bar { display: flex; align-items: center; gap: .55rem; background: var(--glass); border: 1px solid var(--border); border-radius: 10px; padding: .7rem 1rem; margin-bottom: 1.2rem; max-width: 400px; margin-left: auto; margin-right: auto; }
+    .search-bar i { color: var(--cyan); }
+    .search-bar input { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: .9rem; }
+    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-bottom: 1.8rem; }
+    .filter-btn { padding: .35rem .85rem; border-radius: 7px; border: 1px solid var(--border); background: var(--glass); color: var(--text); font-size: .72rem; cursor: pointer; text-transform: uppercase; transition: .2s; }
+    .filter-btn:hover, .filter-btn.active { border-color: var(--cyan); color: var(--cyan); }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(175px,1fr)); gap: 1rem; }
+    .game-card { background: var(--glass); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: .25s; }
+    .game-card:hover { transform: translateY(-3px); }
+    .game-img-wrap { position: relative; height: 125px; overflow: hidden; background: #12101c; }
+    .game-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .game-badges { position: absolute; top: 6px; left: 6px; display: flex; gap: 3px; }
+    .badge { font-size: .58rem; font-weight: 700; padding: .12rem .35rem; border-radius: 3px; text-transform: uppercase; }
+    .badge-top { background: var(--pink); color: #fff; }
+    .badge-steam { background: rgba(0,240,255,.12); color: var(--cyan); border: 1px solid rgba(0,240,255,.2); }
+    .game-info { padding: .7rem; }
+    .game-info h4 { font-family: 'Tektur', sans-serif; font-weight: 700; font-size: .85rem; text-transform: uppercase; margin-bottom: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .game-info .genre { font-size: .68rem; opacity: .65; }
+    .game-trailer-btn { display: block; width: calc(100% - 1.4rem); margin: 0 .7rem .7rem; padding: .35rem; text-align: center; font-size: .68rem; font-weight: 700; text-transform: uppercase; border-radius: 7px; background: rgba(255,0,127,.08); border: 1px solid rgba(255,0,127,.25); color: var(--pink); cursor: pointer; }
+    .game-trailer-btn:hover { background: var(--pink); color: #fff; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: .9rem; }
+    .gallery-item { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 4/3; background: #12101c; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: .4s; display: block; }
+    .gallery-item:hover img { transform: scale(1.05); }
+    .gallery-item:nth-child(1), .gallery-item:nth-child(4) { grid-column: span 2; aspect-ratio: 16/9; }
+    .reviews-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.1rem; }
+    .review-card { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .review-stars { color: #FFD700; margin-bottom: .7rem; letter-spacing: 1px; font-size: .9rem; }
+    .review-text { font-size: .92rem; margin-bottom: 1rem; }
+    .review-author { font-weight: 600; font-size: .88rem; color: #fff; }
+    .review-author span { color: var(--text); font-weight: 400; font-size: .8rem; }
+    .faq-list { max-width: 640px; margin: 0 auto; }
+    .faq-item { background: var(--glass); border: 1px solid var(--border); border-radius: 10px; margin-bottom: .55rem; overflow: hidden; }
+    .faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.15rem; background: none; border: none; color: #fff; font-size: .92rem; cursor: pointer; text-align: left; }
+    .faq-q .icon { color: var(--cyan); margin-left: .7rem; transition: .25s; }
+    .faq-item.open .faq-q .icon { transform: rotate(45deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: .3s; padding: 0 1.15rem; font-size: .88rem; }
+    .faq-item.open .faq-a { max-height: 200px; padding: 0 1.15rem 1rem; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.8rem; }
+    .contact-info, .form-card { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 1.7rem; }
+    .contact-info h3, .form-card h3 { font-size: 1.1rem; margin-bottom: 1.2rem; }
+    .contact-item { display: flex; gap: .75rem; margin-bottom: 1rem; }
+    .contact-item i { color: var(--pink); margin-top: 2px; }
+    .contact-item strong { color: #fff; font-weight: 500; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: rgba(18,16,28,.96); border: 1px solid var(--border); border-radius: 12px; padding: 1.7rem; max-width: 400px; width: 100%; position: relative; text-align: center; }
+    .modal h3 { font-size: 1.15rem; margin-bottom: .5rem; }
+    .modal p { margin-bottom: 1.2rem; font-size: .9rem; }
+    .modal .close-modal { position: absolute; top: .8rem; right: .8rem; background: none; border: none; color: var(--text); font-size: 1.15rem; cursor: pointer; }
+    .trailer-placeholder { width: 100%; aspect-ratio: 16/9; background: #1a1525; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; border: 1px solid var(--border); }
+    .trailer-placeholder i { font-size: 2.1rem; color: var(--pink); }
+    footer { border-top: 1px solid var(--border); padding: 1.6rem 0; text-align: center; font-size: .82rem; color: rgba(160,160,171,.4); }
+    footer .logo { display: inline-block; margin-bottom: .3rem; }
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity .55s, transform .55s; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .tariff-grid, .contact-grid { grid-template-columns: 1fr; }
+      .tariff-grid { max-width: 380px; margin: 0 auto; }
+      .stats-grid, .bar-grid { grid-template-columns: repeat(2,1fr); }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-item:nth-child(1), .gallery-item:nth-child(4) { grid-column: span 1; aspect-ratio: 4/3; }
+      .reviews-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+      .gift-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+      .pc-grid { grid-template-columns: repeat(5,1fr); }
+      .vip-banner { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 768px) {
+      nav, .header-inner > .header-actions .btn-pink { display: none; }
+      .burger { display: block; }
+      .games-grid { grid-template-columns: repeat(2,1fr); }
+      .hero { min-height: auto; padding: 3rem 0 3.5rem; }
+      .stats-grid { grid-template-columns: 1fr; max-width: 340px; margin: 0 auto; }
+      .range-labels { font-size: .52rem; }
+    }
+    @media (max-width: 480px) {
+      .bar-grid, .gallery-grid { grid-template-columns: 1fr; }
+      .pc-grid { grid-template-columns: repeat(4,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader"><div class="preloader-text">загрузка...</div></div>
+  <div id="custom-cursor"></div>
+  <div class="orb orb-1"></div><div class="orb orb-2"></div>
+
+  <div class="ticker"><div class="ticker-track">
+    <span>Скидка студентам по будням · Свободны VIP-места · Ночной пакет от 400 ₽ · Красногорск, Строительная 3А</span>
+    <span>Скидка студентам по будням · Свободны VIP-места · Ночной пакет от 400 ₽ · Красногорск, Строительная 3А</span>
+  </div></div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="logo">CYBER<span>ARENA</span></a>
+      <nav><ul>
+        <li><a href="#tariffs">Тарифы</a></li>
+        <li><a href="#loyalty">Лояльность</a></li>
+        <li><a href="#games">Игры</a></li>
+        <li><a href="#faq">Вопросы</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul></nav>
+      <div class="header-actions">
+        <button class="sound-toggle" id="soundToggle" aria-label="Звук"><i class="fas fa-volume-up" id="soundIcon"></i></button>
+        <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="btn btn-pink"><i class="fab fa-telegram"></i> Забронировать</a>
+        <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu-header">
+      <a href="#" class="logo">CYBER<span>ARENA</span></a>
+      <button class="mobile-close" id="closeMenu"><i class="fas fa-times"></i></button>
+    </div>
+    <nav class="mobile-nav">
+      <a href="#tariffs" class="mobile-link">Тарифы</a>
+      <a href="#games" class="mobile-link">Игры</a>
+      <a href="#loyalty" class="mobile-link">Лояльность</a>
+      <a href="#contacts" class="mobile-link">Как добраться</a>
+      <a href="#faq" class="mobile-link">Вопросы</a>
+      <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="mobile-link">Telegram</a>
+    </nav>
+    <div class="mobile-menu-footer">
+      <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="btn btn-pink mobile-link">Забронировать ПК</a>
+      <div class="mobile-address">Красногорск, Строительная, 3А · 3 этаж</div>
+    </div>
+  </div>
+
+  <section class="hero"><div class="container"><div class="hero-content fade-up">
+    <h1>CYBER ARENA</h1>
+    <p>Клуб в Красногорске: мощные ПК, PS5, нормальные кресла и бар у стола. Бронь через Telegram.</p>
+    <div class="hero-btns"><a href="#tariffs" class="btn btn-outline">Тарифы</a></div>
+    <div class="zone-tabs">
+      <button class="zone-tab active" data-zone="vip">VIP</button>
+      <button class="zone-tab" data-zone="comfort">COMFORT</button>
+      <button class="zone-tab" data-zone="standart">STANDART</button>
+      <button class="zone-tab" data-zone="night">НОЧЬ</button>
+    </div>
+    <div class="zone-info"><span id="zoneSpec">RTX 4070 · Ryzen 7 7800X3D · MSI OLED 500Hz · от 450 ₽/ч</span></div>
+  </div></div></section>
+
+  <section class="pc-status-section"><div class="container">
+    <div class="pc-status-box fade-up">
+      <div class="pc-status-header">
+        <h2>Свободные ПК</h2>
+        <div class="pc-legend"><span><span class="dot free"></span> свободно</span><span><span class="dot busy"></span> занято</span></div>
+      </div>
+      <div class="pc-grid" id="pcGrid"></div>
+    </div>
+  </div></section>
+
+  <section class="about-section"><div class="container">
+    <div class="about-text fade-up">
+      <h2 class="about-title">Три зоны. Одна система лояльности.</h2>
+      <p class="about-sub">Standart, Comfort и VIP — под разный бюджет. Чем больше играешь, тем выше скидка.</p>
+    </div>
+    <div class="about-photo fade-up">
+      <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80" alt="Зал" loading="lazy">
+      <div class="about-photo-bar"><span>Красногорск · Строительная, 3А</span><span>3 этаж</span></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card fade-up"><div class="stat-number">3</div><div class="stat-label">зоны</div><div class="stat-desc">VIP, Comfort, Standart</div></div>
+      <div class="stat-card fade-up"><div class="stat-number">500</div><div class="stat-label">Гц OLED</div><div class="stat-desc">мониторы в VIP</div></div>
+      <div class="stat-card fade-up"><div class="stat-number">200 ₽</div><div class="stat-label">час</div><div class="stat-desc">Standart по будням</div></div>
+      <div class="stat-card fade-up"><div class="stat-number">15%</div><div class="stat-label">скидка</div><div class="stat-desc">на максимальном уровне</div></div>
+    </div>
+  </div></section>
+
+  <section id="tariffs"><div class="container">
+    <h2 class="section-title fade-up">Тарифы</h2>
+    <p class="section-sub fade-up">Цены будни / выходные</p>
+    <div class="tariff-switch fade-up"><div class="switch-wrap">
+      <button class="switch-btn active" data-day="weekday">Будни</button>
+      <button class="switch-btn" data-day="weekend">Выходные</button>
+    </div></div>
+    <div class="tariff-grid">
+      <div class="tariff-card fade-up">
+        <div class="tariff-name">STANDART</div>
+        <ul class="spec-list"><li><span>Видеокарта</span><span>RTX 4060</span></li><li><span>Процессор</span><span>i5-12400F</span></li><li><span>ОЗУ</span><span>16 GB</span></li><li><span>Монитор</span><span>280 Hz</span></li></ul>
+        <ul class="price-list">
+          <li><span>1 час</span><span class="price" data-weekday="200 ₽" data-weekend="280 ₽">200 ₽</span></li>
+          <li><span>3 часа</span><span class="price" data-weekday="490 ₽" data-weekend="650 ₽">490 ₽</span></li>
+          <li><span>5 часов</span><span class="price" data-weekday="790 ₽" data-weekend="1000 ₽">790 ₽</span></li>
+          <li><span>Ночь</span><span class="night-price"><span class="old-price" data-weekday="2 000 ₽" data-weekend="2 800 ₽">2 000 ₽</span><span class="new-price" data-weekday="400 ₽" data-weekend="560 ₽">400 ₽</span><span class="discount-badge">-80%</span></span></li>
+        </ul>
+        <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="btn btn-outline">Забронировать</a>
+      </div>
+      <div class="tariff-card fade-up">
+        <div class="tariff-name">COMFORT</div>
+        <ul class="spec-list"><li><span>Видеокарта</span><span>RTX 4060 Ti</span></li><li><span>Процессор</span><span>i5-13400F</span></li><li><span>ОЗУ</span><span>32 GB</span></li><li><span>Монитор</span><span>280 Hz</span></li></ul>
+        <ul class="price-list">
+          <li><span>1 час</span><span class="price" data-weekday="250 ₽" data-weekend="300 ₽">250 ₽</span></li>
+          <li><span>3 часа</span><span class="price" data-weekday="630 ₽" data-weekend="750 ₽">630 ₽</span></li>
+          <li><span>5 часов</span><span class="price" data-weekday="800 ₽" data-weekend="1100 ₽">800 ₽</span></li>
+          <li><span>Ночь</span><span class="night-price"><span class="old-price" data-weekday="2 500 ₽" data-weekend="3 000 ₽">2 500 ₽</span><span class="new-price" data-weekday="650 ₽" data-weekend="780 ₽">650 ₽</span><span class="discount-badge">-74%</span></span></li>
+        </ul>
+        <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="btn btn-outline">Забронировать</a>
+      </div>
+      <div class="tariff-card vip fade-up">
+        <div class="tariff-name">VIP</div>
+        <ul class="spec-list"><li><span>Видеокарта</span><span>RTX 4070</span></li><li><span>Процессор</span><span>Ryzen 7 7800X3D</span></li><li><span>Монитор</span><span>MSI OLED 500Hz</span></li><li><span>Периферия</span><span>Logitech Pro X</span></li></ul>
+        <ul class="price-list">
+          <li><span>1 час</span><span class="price" data-weekday="450 ₽" data-weekend="550 ₽">450 ₽</span></li>
+          <li><span>3 часа</span><span class="price" data-weekday="1200 ₽" data-weekend="1500 ₽">1200 ₽</span></li>
+          <li><span>5 часов</span><span class="price" data-weekday="1500 ₽" data-weekend="2000 ₽">1500 ₽</span></li>
+          <li><span>Ночь</span><span class="night-price"><span class="old-price" data-weekday="4 500 ₽" data-weekend="5 500 ₽">4 500 ₽</span><span class="new-price" data-weekday="1 000 ₽" data-weekend="1 200 ₽">1 000 ₽</span><span class="discount-badge">-78%</span></span></li>
+        </ul>
+        <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="btn btn-pink">Забронировать</a>
+      </div>
+    </div>
+    <div class="vip-banner fade-up">
+      <div><h2>PS5 в VIP-зоне</h2><p>4 консоли, OLED-телевизоры, диваны.</p></div>
+      <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="btn btn-pink"><i class="fab fa-playstation"></i> Забронировать PS5</a>
+    </div>
+  </div></section>
+
+  <section id="gift"><div class="container">
+    <h2 class="section-title fade-up" style="margin-bottom:2rem">Подарочный сертификат</h2>
+    <div class="gift-grid fade-up">
+      <div class="gift-card-3d"><div class="gift-card glow-cyan" id="giftCard">
+        <div class="gift-card-top"><div class="gift-card-logo">CYBER<span>ARENA</span></div><div class="gift-card-chip"><i class="fas fa-microchip"></i></div></div>
+        <div><div class="gift-card-label">Gift card</div><div class="gift-card-amount" id="giftAmount">1 000 ₽</div></div>
+        <div class="gift-card-type">на любую зону</div>
+      </div></div>
+      <div class="gift-form-side">
+        <div class="amount-btns">
+          <button class="amount-btn" data-amount="500">500 ₽</button>
+          <button class="amount-btn active" data-amount="1000">1 000 ₽</button>
+          <button class="amount-btn" data-amount="2000">2 000 ₽</button>
+          <button class="amount-btn" data-amount="5000">5 000 ₽</button>
+        </div>
+        <div class="gift-fields">
+          <div class="form-group"><label>Кому</label><input type="text" id="giftTo" placeholder="Имя"></div>
+          <div class="form-group"><label>От кого</label><input type="text" id="giftFrom" placeholder="Ваше имя"></div>
+          <div class="form-group"><label>Пожелание</label><textarea id="giftMessage" placeholder="Необязательно"></textarea></div>
+        </div>
+        <p class="gift-promo">От 3 000 ₽ — час в подарок</p>
+        <button class="btn btn-pink" id="giftSubmit">Оформить</button>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="bar"><div class="container">
+    <h2 class="section-title fade-up">Бар</h2>
+    <p class="section-sub fade-up">Принесут к месту</p>
+    <div class="bar-grid">
+      <div class="bar-card fade-up"><div class="bar-icon"><i class="fas fa-bolt"></i></div><div class="bar-name">Энергетик</div><div class="bar-price">150 ₽</div><div class="bar-age">18+</div></div>
+      <div class="bar-card fade-up"><div class="bar-icon"><i class="fas fa-mug-hot"></i></div><div class="bar-name">Кофе</div><div class="bar-price">120 ₽</div></div>
+      <div class="bar-card fade-up"><div class="bar-icon"><i class="fas fa-hamburger"></i></div><div class="bar-name">Бургер</div><div class="bar-price">350 ₽</div></div>
+      <div class="bar-card fade-up"><div class="bar-icon"><i class="fas fa-pizza-slice"></i></div><div class="bar-name">Пицца</div><div class="bar-price">600 ₽</div></div>
+    </div>
+  </div></section>
+
+  <section id="loyalty"><div class="container">
+    <h2 class="section-title fade-up">Сколько тратишь в месяц</h2>
+    <p class="section-sub fade-up">Ползунок покажет уровень и скидку</p>
+    <div class="loyalty-card fade-up">
+      <div class="loyalty-amount"><div class="sum" id="loyaltySum">0 ₽</div><div class="label-text">в месяц</div></div>
+      <div class="range-wrap">
+        <div class="range-track">
+          <div class="range-ticks">
+            <span style="left: 9px"></span>
+            <span style="left: calc(0.05 * (100% - 18px) + 9px)"></span>
+            <span style="left: calc(0.233333 * (100% - 18px) + 9px)"></span>
+            <span style="left: calc(0.366667 * (100% - 18px) + 9px)"></span>
+            <span style="left: calc(0.833333 * (100% - 18px) + 9px)"></span>
+            <span style="left: calc(100% - 9px)"></span>
+          </div>
+          <input type="range" id="loyaltyRange" min="0" max="30000" step="100" value="0">
+        </div>
+        <div class="range-labels">
+          <span style="left: 9px; transform: none">0</span>
+          <span style="left: calc(0.05 * (100% - 18px) + 9px)">1 500</span>
+          <span style="left: calc(0.233333 * (100% - 18px) + 9px)">7 000</span>
+          <span style="left: calc(0.366667 * (100% - 18px) + 9px)">11 000</span>
+          <span style="left: calc(0.833333 * (100% - 18px) + 9px)">25 000</span>
+          <span style="left: calc(100% - 9px); transform: translateX(-100%)">30 000</span>
+        </div>
+      </div>
+      <div class="level-info lvl-0" id="levelInfo">
+        <div class="level-name" id="levelName">Уровень 0 — Standart</div>
+        <div class="level-discount" id="levelDiscount">Скидка: 0%</div>
+        <div class="level-bonus" id="levelBonus">Бонус на ДР: —</div>
+        <div class="level-next" id="levelNext">До следующего уровня: 1 500 ₽</div>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="games"><div class="container">
+    <h2 class="section-title fade-up">Игры</h2>
+    <p class="section-sub fade-up">То, что стоит на ПК</p>
+    <div class="search-bar fade-up"><i class="fas fa-search"></i><input type="text" id="gameSearch" placeholder="Найти игру"></div>
+    <div class="filters fade-up">
+      <button class="filter-btn active" data-filter="all">Все</button>
+      <button class="filter-btn" data-filter="shooter">Шутеры</button>
+      <button class="filter-btn" data-filter="moba">MOBA</button>
+      <button class="filter-btn" data-filter="br">BR</button>
+      <button class="filter-btn" data-filter="coop">Кооп</button>
+      <button class="filter-btn" data-filter="survival">Выживание</button>
+      <button class="filter-btn" data-filter="racing">Гонки</button>
+    </div>
+    <div class="games-grid" id="gamesGrid"></div>
+  </div></section>
+
+  <section id="gallery"><div class="container">
+    <h2 class="section-title fade-up">Зал</h2>
+    <div class="gallery-grid" style="margin-top:1.8rem">
+      <div class="gallery-item fade-up"><img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=80" alt="" loading="lazy"></div>
+      <div class="gallery-item fade-up"><img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=600&q=80" alt="" loading="lazy"></div>
+      <div class="gallery-item fade-up"><img src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=800&q=80" alt="" loading="lazy"></div>
+      <div class="gallery-item fade-up"><img src="https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&q=80" alt="" loading="lazy"></div>
+      <div class="gallery-item fade-up"><img src="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&q=80" alt="" loading="lazy"></div>
+      <div class="gallery-item fade-up"><img src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=600&q=80" alt="" loading="lazy"></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="container">
+    <h2 class="section-title fade-up">Вопросы</h2>
+    <div class="faq-list fade-up" style="margin-top:1.8rem">
+      <div class="faq-item"><button class="faq-q">Можно без брони? <span class="icon">+</span></button><div class="faq-a">Да. Вечером и в выходные лучше заранее — через бота.</div></div>
+      <div class="faq-item"><button class="faq-q">Есть скидки постоянным? <span class="icon">+</span></button><div class="faq-a">Да, по сумме часов в месяц — до 15%.</div></div>
+      <div class="faq-item"><button class="faq-q">Свою еду можно? <span class="icon">+</span></button><div class="faq-a">Можно. Напитки — без алкоголя, в закрытой таре.</div></div>
+      <div class="faq-item"><button class="faq-q">С какого возраста? <span class="icon">+</span></button><div class="faq-a">С 14 сами. Младше — только с взрослыми.</div></div>
+    </div>
+  </div></section>
+
+  <section id="reviews"><div class="container">
+    <h2 class="section-title fade-up">Отзывы</h2>
+    <div class="reviews-grid" style="margin-top:1.8rem">
+      <div class="review-card fade-up"><div class="review-stars">★★★★★</div><p class="review-text">Норм железо, админы не тормозят, бар реально приносят к компу.</p><div class="review-author">Артём <span>· CS2</span></div></div>
+      <div class="review-card fade-up"><div class="review-stars">★★★★★</div><p class="review-text">В VIP OLED норм. Ночь выгодная, если до утра сидеть.</p><div class="review-author">Кирилл <span>· Valorant</span></div></div>
+      <div class="review-card fade-up"><div class="review-stars">★★★★☆</div><p class="review-text">Брали PS5 компанией — диваны ок, очередь лучше бронировать.</p><div class="review-author">Мария</div></div>
+    </div>
+  </div></section>
+
+  <section id="contacts"><div class="container">
+    <h2 class="section-title fade-up">Контакты</h2>
+    <div class="contact-grid" style="margin-top:1.8rem">
+      <div class="contact-info fade-up">
+        <h3>Где мы</h3>
+        <div class="contact-item"><i class="fas fa-map-marker-alt"></i><div><strong>Адрес</strong><br>Красногорск, Строительная, 3А, 3 этаж</div></div>
+        <div class="contact-item"><i class="fas fa-phone"></i><div><strong>Телефон</strong><br>+7 (999) 123-45-67</div></div>
+        <div class="contact-item"><i class="fas fa-clock"></i><div><strong>Режим</strong><br>Круглосуточно</div></div>
+        <div class="contact-item"><i class="fab fa-telegram"></i><div><strong>Бот</strong><br>@Cyber_Arena_club_bot</div></div>
+      </div>
+      <div class="form-card fade-up" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+        <h3 style="margin-bottom:.8rem;">Бронь</h3>
+        <p style="margin-bottom:1.5rem;font-size:.92rem;">Через Telegram-бота — быстрее всего.</p>
+        <a href="https://t.me/Cyber_Arena_club_bot" target="_blank" class="btn btn-pink" style="width:100%;padding:.9rem;">
+          <i class="fab fa-telegram"></i> Открыть бота
+        </a>
+      </div>
+    </div>
+  </div></section>
+
+  <footer><div class="container">
+    <a href="#" class="logo">CYBER<span>ARENA</span></a>
+    <p>Красногорск · Строительная 3А</p>
+  </div></footer>
+
+  <div class="modal-overlay" id="gameModal"><div class="modal">
+    <button class="close-modal" id="closeGameModal"><i class="fas fa-times"></i></button>
+    <div class="trailer-placeholder"><i class="fas fa-play-circle"></i></div>
+    <h3 id="modalGameTitle"></h3><p id="modalGameGenre"></p>
+    <a id="modalTrailer" href="#" target="_blank" rel="noopener" class="btn btn-pink" style="width:100%">Трейлер</a>
+  </div></div>
+  <div class="modal-overlay" id="giftModal"><div class="modal">
+    <button class="close-modal" id="closeGiftModal"><i class="fas fa-times"></i></button>
+    <h3>Заявка принята</h3>
+    <p>Напишем в Telegram по оплате.</p>
+    <button class="btn btn-pink" id="closeGiftBtn">Ок</button>
+  </div></div>
+
+  <script>
+    let soundEnabled = localStorage.getItem('cyberSound') !== 'off';
+    let audioCtx = null;
+    function getAudioCtx() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+    function playTone(freq, dur, type, vol) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type || 'square'; osc.frequency.value = freq; gain.gain.value = vol || 0.06;
+        osc.connect(gain); gain.connect(ctx.destination); osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur); osc.stop(ctx.currentTime + dur);
+      } catch(e) {}
+    }
+    function playClick() { playTone(800, 0.05, 'square', 0.05); }
+    function updateSoundIcon() {
+      const icon = document.getElementById('soundIcon'), btn = document.getElementById('soundToggle');
+      if (soundEnabled) { icon.className = 'fas fa-volume-up'; btn.classList.remove('muted'); }
+      else { icon.className = 'fas fa-volume-mute'; btn.classList.add('muted'); }
+    }
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled; localStorage.setItem('cyberSound', soundEnabled ? 'on' : 'off');
+      updateSoundIcon(); if (soundEnabled) playClick();
+    });
+    updateSoundIcon();
+    document.addEventListener('click', e => { if (e.target.closest('a, button, .btn, .amount-btn, .filter-btn, .zone-tab, .switch-btn') && !e.target.closest('#soundToggle')) playClick(); });
+
+    window.addEventListener('load', () => setTimeout(() => document.getElementById('preloader').classList.add('hide'), 900));
+
+    const cursor = document.getElementById('custom-cursor');
+    if (window.matchMedia('(min-width:1024px)').matches) {
+      document.addEventListener('mousemove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
+      document.querySelectorAll('a, button, .btn, .amount-btn, .filter-btn, .zone-tab, .switch-btn').forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+      });
+    }
+
+    const pcData = [
+      {n:1,gpu:'RTX 4060',free:true},{n:2,gpu:'RTX 4060',free:true},{n:3,gpu:'RTX 4060 Ti',free:false},{n:4,gpu:'RTX 4060',free:true},
+      {n:5,gpu:'RTX 4070',free:true},{n:6,gpu:'RTX 4060 Ti',free:false},{n:7,gpu:'RTX 4060',free:true},{n:8,gpu:'RTX 4070',free:false},
+      {n:9,gpu:'RTX 4060',free:true},{n:10,gpu:'RTX 4060 Ti',free:true},{n:11,gpu:'RTX 4070',free:true},{n:12,gpu:'RTX 4060',free:false},
+      {n:13,gpu:'RTX 4060 Ti',free:true},{n:14,gpu:'RTX 4060',free:true},{n:15,gpu:'RTX 4070',free:false},{n:16,gpu:'RTX 4060',free:true},
+      {n:17,gpu:'RTX 4060 Ti',free:true},{n:18,gpu:'RTX 4070',free:true},{n:19,gpu:'RTX 4060',free:false},{n:20,gpu:'RTX 4060 Ti',free:true}
+    ];
+    document.getElementById('pcGrid').innerHTML = pcData.map(pc =>
+      `<div class="pc-slot ${pc.free?'free':'busy'}">${pc.n}<span class="tooltip">ПК ${pc.n} · ${pc.gpu} · ${pc.free?'свободен':'занят'}</span></div>`
+    ).join('');
+
+    const burger = document.getElementById('burger'), mobileMenu = document.getElementById('mobileMenu');
+    function openMenu() { mobileMenu.classList.add('active'); burger.classList.add('active'); document.body.style.overflow = 'hidden'; }
+    function closeMenuFn() { mobileMenu.classList.remove('active'); burger.classList.remove('active'); document.body.style.overflow = ''; }
+    burger.addEventListener('click', () => mobileMenu.classList.contains('active') ? closeMenuFn() : openMenu());
+    document.getElementById('closeMenu').addEventListener('click', closeMenuFn);
+    document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', closeMenuFn));
+
+    const zoneData = {
+      vip: 'RTX 4070 · Ryzen 7 7800X3D · MSI OLED 500Hz · от 450 ₽/ч',
+      comfort: 'RTX 4060 Ti · i5-13400F · 32GB · 280Hz · от 250 ₽/ч',
+      standart: 'RTX 4060 · i5-12400F · 16GB · 280Hz · от 200 ₽/ч',
+      night: 'Все зоны · ночные пакеты · от 400 ₽'
+    };
+    document.querySelectorAll('.zone-tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.zone-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('zoneSpec').textContent = zoneData[tab.dataset.zone];
+    }));
+
+    document.querySelectorAll('.switch-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const day = btn.dataset.day;
+      document.querySelectorAll('.price, .old-price, .new-price').forEach(el => { if (el.dataset[day]) el.textContent = el.dataset[day]; });
+    }));
+
+    const giftCard = document.getElementById('giftCard'), giftAmountEl = document.getElementById('giftAmount');
+    let isSpinning = false;
+    function getGlowClass(a) { return a >= 5000 ? 'glow-pink' : a >= 2000 ? 'glow-purple' : 'glow-cyan'; }
+    document.querySelectorAll('.amount-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (isSpinning || btn.classList.contains('active')) return;
+      const amount = parseInt(btn.dataset.amount, 10);
+      document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); isSpinning = true; giftCard.classList.add('spinning');
+      setTimeout(() => {
+        giftAmountEl.textContent = amount.toLocaleString('ru-RU') + ' ₽';
+        giftCard.classList.remove('glow-cyan','glow-purple','glow-pink');
+        giftCard.classList.add(getGlowClass(amount));
+      }, 280);
+      setTimeout(() => { giftCard.classList.remove('spinning'); isSpinning = false; }, 550);
+    }));
+    document.getElementById('giftSubmit').addEventListener('click', () => document.getElementById('giftModal').classList.add('active'));
+    document.getElementById('closeGiftModal').addEventListener('click', () => document.getElementById('giftModal').classList.remove('active'));
+    document.getElementById('closeGiftBtn').addEventListener('click', () => document.getElementById('giftModal').classList.remove('active'));
+
+    const range = document.getElementById('loyaltyRange');
+    function updateLoyalty(val) {
+      const v = parseInt(val, 10);
+      document.getElementById('loyaltySum').textContent = v.toLocaleString('ru-RU') + ' ₽';
+      let name, discount, bonus, cls, nextText;
+      if (v < 1500) {
+        name = 'Уровень 0 — Standart'; discount = 'Скидка: 0%'; bonus = 'Бонус на ДР: —'; cls = 'lvl-0';
+        nextText = 'До следующего уровня: ' + (1500 - v).toLocaleString('ru-RU') + ' ₽';
+      } else if (v < 7000) {
+        name = 'Уровень 1 — Squad Start'; discount = 'Скидка: 5%'; bonus = 'Бонус: +1 час'; cls = 'lvl-1';
+        nextText = 'До следующего уровня: ' + (7000 - v).toLocaleString('ru-RU') + ' ₽';
+      } else if (v < 11000) {
+        name = 'Уровень 2 — Squad II'; discount = 'Скидка: 10%'; bonus = 'Бонус: +2 часа'; cls = 'lvl-2';
+        nextText = 'До следующего уровня: ' + (11000 - v).toLocaleString('ru-RU') + ' ₽';
+      } else if (v < 25000) {
+        name = 'Уровень 3 — Squad III'; discount = 'Скидка: 12%'; bonus = 'Бонус: +3 часа'; cls = 'lvl-3';
+        nextText = 'До следующего уровня: ' + (25000 - v).toLocaleString('ru-RU') + ' ₽';
+      } else {
+        name = 'Уровень 4 — Squad IV'; discount = 'Скидка: 15%'; bonus = 'Бонус: VIP-вечер'; cls = 'lvl-4';
+        nextText = 'Максимальный уровень';
+      }
+      document.getElementById('levelName').textContent = name;
+      document.getElementById('levelDiscount').textContent = discount;
+      document.getElementById('levelBonus').textContent = bonus;
+      document.getElementById('levelNext').textContent = nextText;
+      const li = document.getElementById('levelInfo');
+      li.classList.remove('lvl-0','lvl-1','lvl-2','lvl-3','lvl-4'); li.classList.add(cls);
+    }
+    range.addEventListener('input', e => updateLoyalty(e.target.value));
+    updateLoyalty(0);
+
+    const games = [
+      { name:'CS2', genre:'Шутер', cat:'shooter', img:'https://upload.wikimedia.org/wikipedia/en/6/6e/Counter-Strike_2_cover_art.jpg', top:true, trailer:'https://www.youtube.com/watch?v=c80dVYcL6Eg' },
+      { name:'Dota 2', genre:'MOBA', cat:'moba', img:'https://upload.wikimedia.org/wikipedia/en/d/d0/Dota_2_cover_art.jpg', top:true, trailer:'https://www.youtube.com/watch?v=3G79ZFyrUyY' },
+      { name:'Valorant', genre:'Шутер', cat:'shooter', img:'https://upload.wikimedia.org/wikipedia/en/9/94/Valorant_cover.jpg', top:true, trailer:'https://www.youtube.com/watch?v=e_E9W2vsRbQ' },
+      { name:'Fortnite', genre:'BR', cat:'br', img:'https://upload.wikimedia.org/wikipedia/en/1/13/Fortnite_-_Chapter_5_Season_1_Key_Art.jpg', top:false, trailer:'https://www.youtube.com/watch?v=2gUtfBmw86Y' },
+      { name:'League of Legends', genre:'MOBA', cat:'moba', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/League_of_Legends_logo.svg/800px-League_of_Legends_logo.svg.png', top:true, trailer:'https://www.youtube.com/watch?v=vzHrjOMfHPY' },
+      { name:'Overwatch 2', genre:'Шутер', cat:'shooter', img:'https://upload.wikimedia.org/wikipedia/en/4/40/Overwatch_2_cover_art.jpg', top:false, trailer:'https://www.youtube.com/watch?v=dushZybUYn4' },
+      { name:'Rust', genre:'Выживание', cat:'survival', img:'https://upload.wikimedia.org/wikipedia/en/4/4f/Rust_cover_art.jpg', top:true, trailer:'https://www.youtube.com/watch?v=L4_9YQvA4nE' },
+      { name:'Minecraft', genre:'Выживание', cat:'survival', img:'https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png', top:false, trailer:'https://www.youtube.com/watch?v=MmB9b5njVbA' },
+      { name:'Dead by Daylight', genre:'Кооп', cat:'coop', img:'https://upload.wikimedia.org/wikipedia/en/3/34/Dead_by_Daylight_cover_art.jpg', top:false, trailer:'https://www.youtube.com/watch?v=J7wV8n6k7k7' },
+      { name:'Rocket League', genre:'Гонки', cat:'racing', img:'https://upload.wikimedia.org/wikipedia/en/d/d5/Rocket_League_cover_art.jpg', top:false, trailer:'https://www.youtube.com/watch?v=SgSX3gOrj60' },
+      { name:'Apex Legends', genre:'BR', cat:'br', img:'https://upload.wikimedia.org/wikipedia/en/d/db/Apex_legends_cover.jpg', top:true, trailer:'https://www.youtube.com/watch?v=oQtHENM_GZU' },
+      { name:'PUBG', genre:'BR', cat:'br', img:'https://upload.wikimedia.org/wikipedia/en/9/9f/Pubgbattlegrounds.png', top:false, trailer:'https://www.youtube.com/watch?v=8Z1eMy2FoX4' }
+    ];
+    const gamesGrid = document.getElementById('gamesGrid');
+    function renderGames(list) {
+      gamesGrid.innerHTML = list.map(g => `
+        <div class="game-card">
+          <div class="game-img-wrap">
+            <div class="game-badges">${g.top?'<span class="badge badge-top">топ</span>':''}<span class="badge badge-steam">Steam</span></div>
+            <img src="${g.img}" alt="${g.name}" loading="lazy" onerror="this.style.opacity='0.3'">
+          </div>
+          <div class="game-info"><h4>${g.name}</h4><div class="genre">${g.genre}</div></div>
+          <button class="game-trailer-btn" data-title="${g.name}" data-genre="${g.genre}" data-trailer="${g.trailer}">Трейлер</button>
+        </div>`).join('');
+      document.querySelectorAll('.game-trailer-btn').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('modalGameTitle').textContent = btn.dataset.title;
+        document.getElementById('modalGameGenre').textContent = btn.dataset.genre;
+        document.getElementById('modalTrailer').href = btn.dataset.trailer;
+        document.getElementById('gameModal').classList.add('active');
+      }));
+    }
+    renderGames(games);
+    function filterGames() {
+      const f = document.querySelector('.filter-btn.active').dataset.filter;
+      const s = document.getElementById('gameSearch').value.toLowerCase();
+      renderGames(games.filter(g => (f === 'all' || g.cat === f) && g.name.toLowerCase().includes(s)));
+    }
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); filterGames();
+    }));
+    document.getElementById('gameSearch').addEventListener('input', filterGames);
+
+    document.querySelectorAll('.faq-q').forEach(btn => btn.addEventListener('click', () => {
+      const item = btn.parentElement, open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!open) item.classList.add('open');
+    }));
+
+    document.getElementById('closeGameModal').addEventListener('click', () => document.getElementById('gameModal').classList.remove('active'));
+    document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); }));
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
