@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Ресепшен — CYBER ARENA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Tektur:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0B0914; --pink: #FF007F; --cyan: #00F0FF; --text: #A8AAB8;
+      --free: #00E676; --busy: #FF007F; --warn: #FFB300;
+      --card: #12101c; --border: rgba(255,255,255,0.1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    h1,h2,h3 { font-family: 'Tektur', sans-serif; text-transform: uppercase; color: #fff; font-weight: 800; }
+    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .login-box { width: 100%; max-width: 320px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+    .login-box h1 { font-size: 1.1rem; margin-bottom: .3rem; }
+    .login-box p { font-size: .85rem; margin-bottom: 1rem; }
+    .login-box input {
+      width: 100%; padding: .7rem .9rem; border-radius: 8px; border: 1px solid var(--border);
+      background: #0a0912; color: #fff; font-size: 1rem; margin-bottom: .8rem; outline: none;
+    }
+    .login-error { color: var(--pink); font-size: .8rem; margin-bottom: .5rem; display: none; }
+    button {
+      font-family: 'Inter', sans-serif; cursor: pointer; border: none; border-radius: 8px;
+      padding: .65rem 1rem; font-size: .9rem; -webkit-tap-highlight-color: transparent;
+    }
+    .btn-pink { background: var(--pink); color: #fff; width: 100%; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: rgba(0,230,118,.15); color: var(--free); border: 1px solid rgba(0,230,118,.4); width: 100%; }
+    .btn-red { background: rgba(255,0,127,.15); color: #fff; border: 1px solid rgba(255,0,127,.45); padding: .4rem .6rem; font-size: .8rem; }
+    .btn-sm { padding: .4rem .6rem; font-size: .75rem; width: auto; }
+    #app { display: none; min-height: 100vh; flex-direction: column; }
+    #app.show { display: flex; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+      padding: .8rem 1rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 10;
+    }
+    header h1 { font-size: .95rem; }
+    header h1 span { color: var(--pink); }
+    .stats { display: flex; gap: .75rem; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: .75rem; }
+    .stats .s-free b { color: var(--free); }
+    .stats .s-busy b { color: var(--busy); }
+    .stats .s-warn b { color: var(--warn); }
+    .toast {
+      display: none; margin: .75rem 1rem 0; padding: .65rem .9rem; border-radius: 8px;
+      background: rgba(255,179,0,.12); border: 1px solid rgba(255,179,0,.45);
+      color: var(--warn); font-size: .85rem; font-family: 'JetBrains Mono', monospace;
+    }
+    .toast.show { display: block; }
+    .wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+      padding: 1rem; max-width: 1100px; margin: 0 auto; width: 100%;
+    }
+    @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+    .panel h2 {
+      font-size: .8rem; margin-bottom: .8rem; color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace; text-transform: none; font-weight: 700;
+    }
+    .panel h3 {
+      font-size: .75rem; margin: 1rem 0 .55rem; color: var(--pink);
+      font-family: 'JetBrains Mono', monospace; text-transform: none; font-weight: 700;
+    }
+    .panel h3:first-of-type { margin-top: 0; }
+    .pc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; }
+    .ps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
+    .pc {
+      aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--border); background: #0a0912;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; font-family: 'Tektur', sans-serif; font-weight: 800; font-size: .8rem;
+      color: #fff; user-select: none; text-align: center; padding: .2rem;
+    }
+    .pc.ps { font-size: .7rem; }
+    .pc.free { border-color: rgba(0,230,118,.45); }
+    .pc.busy { border-color: rgba(255,0,127,.55); background: rgba(255,0,127,.08); }
+    .pc.warn { border-color: rgba(255,179,0,.7); background: rgba(255,179,0,.08); }
+    .pc .time { font-family: 'JetBrains Mono', monospace; font-size: .55rem; margin-top: .15rem; color: var(--text); }
+    .legend { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .8rem; font-size: .72rem; }
+    .legend span { display: flex; align-items: center; gap: .3rem; }
+    .dot { width: 8px; height: 8px; border-radius: 2px; }
+    .dot.free { background: var(--free); }
+    .dot.busy { background: var(--busy); }
+    .dot.warn { background: var(--warn); }
+    .list { display: flex; flex-direction: column; gap: .5rem; max-height: 70vh; overflow-y: auto; }
+    .row {
+      display: flex; align-items: flex-start; gap: .55rem; flex-wrap: wrap;
+      padding: .65rem .7rem; border-radius: 8px; border: 1px solid var(--border);
+      background: #0a0912; font-size: .82rem;
+    }
+    .row.ps-row { border-color: rgba(255,0,127,.2); }
+    .row .seat { font-family: 'Tektur', sans-serif; font-weight: 800; color: #fff; min-width: 2.8rem; font-size: .78rem; }
+    .row .info { flex: 1; min-width: 110px; }
+    .row .info .name { color: #fff; font-weight: 500; }
+    .row .info .meta { font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: var(--text); margin-top: .15rem; }
+    .row .left { font-family: 'JetBrains Mono', monospace; color: var(--cyan); font-weight: 700; }
+    .row.warn .left { color: var(--warn); }
+    .row .actions { display: flex; gap: .3rem; flex-wrap: wrap; width: 100%; margin-top: .3rem; }
+    .empty { font-size: .85rem; padding: .5rem 0; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8);
+      z-index: 100; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      width: 100%; max-width: 340px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem;
+    }
+    .modal h3 { font-size: 1rem; margin-bottom: .8rem; }
+    .modal label { display: block; font-size: .75rem; color: var(--cyan); margin-bottom: .25rem; }
+    .modal input {
+      width: 100%; padding: .6rem .75rem; border-radius: 8px; border: 1px solid var(--border);
+      background: #0a0912; color: #fff; margin-bottom: .75rem; outline: none;
+    }
+    .durations { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+    .durations button {
+      flex: 1; min-width: 3rem; padding: .5rem; border-radius: 8px;
+      background: #0a0912; border: 1px solid var(--border); color: var(--text);
+    }
+    .durations button.active { border-color: var(--pink); color: #fff; background: rgba(255,0,127,.15); }
+    .modal-actions { display: flex; flex-direction: column; gap: .45rem; }
+    .modal-actions .row-btns { display: flex; gap: .45rem; }
+    .modal-actions .row-btns button { flex: 1; }
+    .confirm-box {
+      display: none; margin-top: .5rem; padding: .75rem; border-radius: 8px;
+      border: 1px solid rgba(255,0,127,.4); background: rgba(255,0,127,.08);
+    }
+    .confirm-box.show { display: block; }
+    .confirm-box p { font-size: .85rem; color: #fff; margin-bottom: .6rem; }
+    .sync { font-size: .7rem; margin-top: .5rem; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+    .sync.ok { color: var(--free); }
+    .sync.err { color: var(--pink); }
+  </style>
+</head>
+<body>
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1>Ресепшен</h1>
+      <p>Вход для сотрудников</p>
+      <div class="login-error" id="loginError">Неверный пароль</div>
+      <input type="password" id="passwordInput" placeholder="Пароль" autocomplete="current-password">
+      <button type="button" class="btn-pink" id="loginBtn">Войти</button>
+      <p class="sync" id="syncStatus">облако: подключение…</p>
+    </div>
+  </div>
+
+  <div id="app">
+    <header>
+      <h1>CYBER<span>ARENA</span> · Ресепшен</h1>
+      <div class="stats">
+        <span class="s-free">Свободно: <b id="statFree">0</b></span>
+        <span class="s-busy">Занято: <b id="statBusy">0</b></span>
+        <span class="s-warn">Скоро: <b id="statWarn">0</b></span>
+      </div>
+      <button type="button" class="btn-ghost btn-sm" id="logoutBtn">Выйти</button>
+    </header>
+    <div class="toast" id="toast"></div>
+    <div class="wrap">
+      <div class="panel">
+        <h3>ПК · 1–20</h3>
+        <div class="pc-grid" id="pcGrid"></div>
+        <h3>VIP · PS5 · 4 места</h3>
+        <div class="ps-grid" id="psGrid"></div>
+        <div class="legend">
+          <span><i class="dot free"></i> свободно</span>
+          <span><i class="dot busy"></i> занято</span>
+          <span><i class="dot warn"></i> &lt; 20 мин</span>
+        </div>
+        <p class="sync" id="syncStatus2"></p>
+      </div>
+      <div class="panel">
+        <h2>Сейчас в зале</h2>
+        <div class="list" id="busyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <h3 id="modalTitle">ПК 1</h3>
+      <div id="modalFreeBlock">
+        <p style="font-size:.85rem;margin-bottom:1rem">Свободно. Посадить?</p>
+        <label>Имя (необязательно)</label>
+        <input type="text" id="guestName" placeholder="Иван" maxlength="30">
+        <label>На сколько</label>
+        <div class="durations" id="durations">
+          <button type="button" data-min="60">1 ч</button>
+          <button type="button" data-min="120" class="active">2 ч</button>
+          <button type="button" data-min="180">3 ч</button>
+          <button type="button" data-min="300">5 ч</button>
+          <button type="button" data-min="600">Ночь</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-pink" id="btnOccupy">Занять</button>
+          <button type="button" class="btn-ghost" id="btnCancel">Отмена</button>
+        </div>
+      </div>
+      <div id="modalBusyBlock" style="display:none">
+        <p style="font-size:.85rem;margin-bottom:.35rem" id="busyInfo"></p>
+        <p style="font-size:.8rem;font-family:'JetBrains Mono',monospace;color:var(--text);margin-bottom:.35rem" id="busyRange"></p>
+        <p style="font-family:'JetBrains Mono',monospace;color:var(--cyan);margin-bottom:1rem" id="busyLeft"></p>
+        <div class="modal-actions">
+          <div class="row-btns">
+            <button type="button" class="btn-ghost" id="btnExt30">+30 мин</button>
+            <button type="button" class="btn-ghost" id="btnExt60">+1 час</button>
+          </div>
+          <button type="button" class="btn-green" id="btnFree">Свободно</button>
+          <button type="button" class="btn-ghost" id="btnCancel2">Закрыть</button>
+        </div>
+        <div class="confirm-box" id="confirmBox">
+          <p id="confirmText">Освободить место?</p>
+          <div class="row-btns">
+            <button type="button" class="btn-red" id="btnConfirmFree" style="flex:1">Да, освободить</button>
+            <button type="button" class="btn-ghost" id="btnCancelFree" style="flex:1">Нет</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCO_ZfQptgn5Ykd7DCBRi46ZMeJ3bF381k",
+      authDomain: "cyber-arena-1bd05.firebaseapp.com",
+      databaseURL: "https://cyber-arena-1bd05-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "cyber-arena-1bd05",
+      storageBucket: "cyber-arena-1bd05.firebasestorage.app",
+      messagingSenderId: "605676224055",
+      appId: "1:605676224055:web:8e0a7cb7d10c2fa2a049b2",
+      measurementId: "G-QKV0XPJ4EG"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const seatsRef = firebase.database().ref('cyber_arena_seats');
+
+    const ADMIN_PASSWORD = 'arena2024';
+    const PC_COUNT = 20, PS_COUNT = 4, WARN_MS = 20 * 60 * 1000;
+    let seats = {}, selectedId = null, selectedMinutes = 120, pendingFreeId = null;
+
+    function allIds() {
+      const ids = [];
+      for (let i = 1; i <= PC_COUNT; i++) ids.push(String(i));
+      for (let i = 1; i <= PS_COUNT; i++) ids.push('ps5-' + i);
+      return ids;
+    }
+    function labelOf(id) {
+      id = String(id);
+      return id.indexOf('ps5-') === 0 ? 'PS5-' + id.replace('ps5-', '') : 'ПК ' + id;
+    }
+    function defaultSeats() {
+      const s = {}; allIds().forEach(id => { s[id] = null; }); return s;
+    }
+    function normalizeSeats(data) {
+      const s = defaultSeats();
+      if (!data || typeof data !== 'object') return s;
+      allIds().forEach(id => { s[id] = data[id] == null ? null : data[id]; });
+      return s;
+    }
+    function setSync(ok, t) {
+      ['syncStatus','syncStatus2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = t; el.className = 'sync ' + (ok ? 'ok' : 'err'); }
+      });
+    }
+    function save() {
+      seatsRef.set(seats).then(() => setSync(true, 'облако: ок'))
+        .catch(e => { setSync(false, 'облако: ошибка'); console.error(e); });
+    }
+    function expireSeats(notify) {
+      const now = Date.now(), just = [];
+      allIds().forEach(id => {
+        if (seats[id] && Number(seats[id].endAt) <= now) {
+          just.push(labelOf(id)); seats[id] = null;
+        }
+      });
+      if (notify && just.length) { showToast('Время вышло — ' + just.join(', ')); save(); }
+      return just;
+    }
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text; el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 6000);
+    }
+    function formatLeft(ms) {
+      if (ms <= 0) return '0:00';
+      const t = Math.floor(ms/1000), h = Math.floor(t/3600), m = Math.floor((t%3600)/60), s = t%60;
+      return h > 0 ? h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0') : m+':'+String(s).padStart(2,'0');
+    }
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function doFree(id) {
+      id = String(id); seats[id] = null; save(); pendingFreeId = null; hideConfirm();
+      if (selectedId === id) closeModal(); fullRender(); showToast(labelOf(id) + ' свободно');
+    }
+    function showConfirm(id) {
+      pendingFreeId = String(id);
+      document.getElementById('confirmText').textContent = 'Освободить ' + labelOf(id) + '?';
+      document.getElementById('confirmBox').classList.add('show');
+    }
+    function hideConfirm() {
+      pendingFreeId = null;
+      document.getElementById('confirmBox').classList.remove('show');
+    }
+
+    const loginScreen = document.getElementById('loginScreen');
+    const app = document.getElementById('app');
+    const modal = document.getElementById('modal');
+    const pcGrid = document.getElementById('pcGrid');
+    const psGrid = document.getElementById('psGrid');
+    const busyList = document.getElementById('busyList');
+
+    if (sessionStorage.getItem('cyber_admin_ok') === '1') {
+      loginScreen.style.display = 'none'; app.classList.add('show');
+    }
+    document.getElementById('loginBtn').onclick = () => {
+      if (document.getElementById('passwordInput').value === ADMIN_PASSWORD) {
+        sessionStorage.setItem('cyber_admin_ok', '1');
+        loginScreen.style.display = 'none'; app.classList.add('show'); fullRender();
+      } else document.getElementById('loginError').style.display = 'block';
+    };
+    document.getElementById('passwordInput').onkeydown = e => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); };
+    document.getElementById('logoutBtn').onclick = () => { sessionStorage.removeItem('cyber_admin_ok'); location.reload(); };
+
+    function makeSeatCell(id, isPs) {
+      id = String(id);
+      const seat = seats[id], div = document.createElement('div');
+      let cls = 'pc' + (isPs ? ' ps' : '');
+      if (!seat) cls += ' free';
+      else cls += (Number(seat.endAt) - Date.now() < WARN_MS) ? ' warn' : ' busy';
+      div.className = cls;
+      const title = isPs ? ('PS5-' + id.replace('ps5-','')) : id;
+      if (!seat) div.textContent = title;
+      else div.innerHTML = title + '<span class="time" data-left-for="'+id+'">'+formatLeft(Number(seat.endAt)-Date.now())+'</span>';
+      div.onclick = () => openModal(id);
+      return div;
+    }
+
+    function fullRender() {
+      expireSeats(false);
+      const now = Date.now();
+      let free = 0, busyN = 0, warnN = 0;
+      pcGrid.innerHTML = '';
+      for (let i = 1; i <= PC_COUNT; i++) {
+        const id = String(i);
+        pcGrid.appendChild(makeSeatCell(id, false));
+        if (!seats[id]) free++; else { busyN++; if (Number(seats[id].endAt)-now < WARN_MS) warnN++; }
+      }
+      psGrid.innerHTML = '';
+      for (let j = 1; j <= PS_COUNT; j++) {
+        const pid = 'ps5-'+j;
+        psGrid.appendChild(makeSeatCell(pid, true));
+        if (!seats[pid]) free++; else { busyN++; if (Number(seats[pid].endAt)-now < WARN_MS) warnN++; }
+      }
+      document.getElementById('statFree').textContent = free;
+      document.getElementById('statBusy').textContent = busyN;
+      document.getElementById('statWarn').textContent = warnN;
+
+      const busy = [];
+      allIds().forEach(sid => { if (seats[sid]) busy.push({ id: sid, ...seats[sid] }); });
+      busy.sort((a,b) => Number(a.endAt)-Number(b.endAt));
+
+      if (!busy.length) busyList.innerHTML = '<div class="empty">Никто не сидит</div>';
+      else {
+        busyList.innerHTML = busy.map(b => {
+          const left = Number(b.endAt)-now, warn = left < WARN_MS ? ' warn' : '';
+          const isPs = String(b.id).indexOf('ps5-')===0;
+          const start = b.startAt ? formatTime(b.startAt) : '—';
+          return '<div class="row'+warn+(isPs?' ps-row':'')+'">'+
+            '<span class="seat">'+labelOf(b.id)+'</span>'+
+            '<div class="info"><div class="name">'+escapeHtml(b.name||'—')+'</div>'+
+            '<div class="meta">с '+start+' · до '+formatTime(b.endAt)+'</div></div>'+
+            '<span class="left" data-left-for="'+b.id+'">'+formatLeft(left)+'</span>'+
+            '<span class="actions">'+
+            '<button type="button" class="btn-ghost btn-sm" data-act="ext30" data-id="'+b.id+'">+30 мин</button>'+
+            '<button type="button" class="btn-ghost btn-sm" data-act="ext60" data-id="'+b.id+'">+1 ч</button>'+
+            '<button type="button" class="btn-red" data-act="free" data-id="'+b.id+'">Свободно</button>'+
+            '</span></div>';
+        }).join('');
+      }
+    }
+
+    busyList.onclick = e => {
+      const btn = e.target.closest('[data-act]'); if (!btn) return;
+      const id = String(btn.getAttribute('data-id')||''), act = btn.getAttribute('data-act');
+      if (!id) return;
+      if (act === 'free') doFree(id);
+      if (act === 'ext30') extendSeat(id, 30);
+      if (act === 'ext60') extendSeat(id, 60);
+    };
+
+    function extendSeat(id, minutes) {
+      id = String(id); if (!seats[id]) return;
+      seats[id].endAt = Math.max(Number(seats[id].endAt), Date.now()) + minutes*60*1000;
+      save(); fullRender(); if (selectedId === id) openModal(id);
+    }
+    function openModal(id) {
+      id = String(id); selectedId = id; hideConfirm();
+      document.getElementById('modalTitle').textContent = labelOf(id);
+      const seat = seats[id];
+      if (!seat) {
+        document.getElementById('modalFreeBlock').style.display = 'block';
+        document.getElementById('modalBusyBlock').style.display = 'none';
+        document.getElementById('guestName').value = '';
+      } else {
+        document.getElementById('modalFreeBlock').style.display = 'none';
+        document.getElementById('modalBusyBlock').style.display = 'block';
+        document.getElementById('busyInfo').textContent = seat.name || 'Без имени';
+        document.getElementById('busyRange').textContent = 'с '+(seat.startAt?formatTime(seat.startAt):'—')+' · до '+formatTime(seat.endAt);
+        document.getElementById('busyLeft').textContent = 'осталось '+formatLeft(Number(seat.endAt)-Date.now());
+      }
+      modal.classList.add('show');
+    }
+    function closeModal() { modal.classList.remove('show'); selectedId = null; hideConfirm(); }
+
+    document.getElementById('durations').onclick = e => {
+      const btn = e.target.closest('button[data-min]'); if (!btn) return;
+      document.querySelectorAll('#durations button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); selectedMinutes = parseInt(btn.getAttribute('data-min'), 10);
+    };
+    document.getElementById('btnOccupy').onclick = () => {
+      if (!selectedId) return;
+      const now = Date.now();
+      seats[String(selectedId)] = {
+        name: document.getElementById('guestName').value.trim() || '',
+        startAt: now, endAt: now + selectedMinutes*60*1000
+      };
+      save(); closeModal(); fullRender();
+    };
+    document.getElementById('btnFree').onclick = e => {
+      e.preventDefault();
+      if (!selectedId || !seats[selectedId]) { closeModal(); fullRender(); return; }
+      showConfirm(selectedId);
+    };
+    document.getElementById('btnConfirmFree').onclick = e => {
+      e.preventDefault();
+      const id = pendingFreeId || selectedId; if (id) doFree(id);
+    };
+    document.getElementById('btnCancelFree').onclick = e => { e.preventDefault(); hideConfirm(); };
+    document.getElementById('btnExt30').onclick = () => { if (selectedId) extendSeat(selectedId, 30); };
+    document.getElementById('btnExt60').onclick = () => { if (selectedId) extendSeat(selectedId, 60); };
+    document.getElementById('btnCancel').onclick = closeModal;
+    document.getElementById('btnCancel2').onclick = closeModal;
+    modal.onclick = e => { if (e.target === modal) closeModal(); };
+
+    function tickTimes() {
+      if (!app.classList.contains('show')) return;
+      if (expireSeats(true).length) { fullRender(); return; }
+      const now = Date.now();
+      document.querySelectorAll('[data-left-for]').forEach(el => {
+        const id = el.getAttribute('data-left-for');
+        if (seats[id]) el.textContent = formatLeft(Number(seats[id].endAt) - now);
+      });
+    }
+
+    seatsRef.on('value', snap => {
+      seats = normalizeSeats(snap.val());
+      setSync(true, 'облако: ок');
+      if (app.classList.contains('show')) fullRender();
+    }, err => { setSync(false, 'облако: нет связи'); console.error(err); });
+
+    setInterval(tickTimes, 1000);
+  </script>
+</body>
+</html>
